@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record CreateAccessTokenRequest(
-        @NotNull(message = "User UUID is required")
+        @NotNull(message = "CustomUserDetails UUID is required")
         UUID userUuid,
 
         @NotBlank(message = "Token is required")
