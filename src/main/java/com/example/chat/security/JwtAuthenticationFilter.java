@@ -46,8 +46,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     user,
-                                    null,
-                                    user.getAuthorities()
+                                    null
                             );
 
                     authentication.setDetails(

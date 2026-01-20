@@ -7,8 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.Collections;
 
-// This class wraps your DB user so Spring Security understands it
-public class CustomUserDetails implements UserDetails { // Renamed to avoid confusion
+public class CustomUserDetails implements UserDetails {
 
     private final User userEntity;
 
