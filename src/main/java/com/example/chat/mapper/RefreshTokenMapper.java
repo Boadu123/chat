@@ -14,16 +14,13 @@ public class RefreshTokenMapper {
                 .refreshTokenUuid(UUID.randomUUID())
                 .user(user)
                 .token(request.token())
-                .expiresAt(request.expiresAt())
                 .build();
     }
 
-    public static RefreshTokenResponse toResponse(RefreshToken entity) {
+    public static RefreshTokenResponse toResponse(String accessToken, RefreshToken refreshToken) {
         return new RefreshTokenResponse(
-                entity.getRefreshTokenUuid(),
-                entity.getUser().getUserUuid(),
-                entity.getToken(),
-                entity.getExpiresAt()
+                accessToken,
+                refreshToken.getToken()
         );
     }
 }
