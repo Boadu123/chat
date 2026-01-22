@@ -12,4 +12,6 @@ public interface IAuthService {
     LoginResponseDTO login(LoginRequestDTO request);
     RefreshTokenResponse refreshToken(CreateRefreshTokenRequest request);
     void logout(String email);
+    void resetPassword(String email, String otp, String newPassword);
+    void forgotPassword(String email);
 }

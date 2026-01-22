@@ -17,11 +17,18 @@ import java.util.UUID;
 
 
 @Service
-@RequiredArgsConstructor // Using Lombok or constructor injection
+@RequiredArgsConstructor
 public class UserService implements IUserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public UserResponse getUserProfile(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return UserMapper.toResponse(user);
+    }
 
     @Override
     @Transactional

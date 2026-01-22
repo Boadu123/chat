@@ -9,8 +9,10 @@ import com.example.chat.model.DTO.request.LoginRequestDTO;
 import com.example.chat.model.DTO.response.LoginResponseDTO;
 import com.example.chat.model.DTO.response.RefreshTokenResponse;
 import com.example.chat.model.DTO.response.UserResponse;
+import com.example.chat.model.entities.PasswordResetToken;
 import com.example.chat.model.entities.RefreshToken;
 import com.example.chat.model.entities.User;
+import com.example.chat.repository.PasswordResetTokenRepository;
 import com.example.chat.repository.UserRepository;
 import com.example.chat.security.JwtUtil;
 import com.example.chat.service.Interface.IAuthService;
@@ -21,6 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.Random;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService implements IAuthService {
@@ -30,6 +35,8 @@ public class AuthService implements IAuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
 
     @Override
     @Transactional
@@ -91,5 +98,44 @@ public class AuthService implements IAuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         refreshTokenService.deleteByUserId(user.getUserUuid());
+    }
+
+    @Transactional
+    public void forgotPassword(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+
+        passwordResetTokenRepository.findByUser(user)
+                .ifPresent(passwordResetTokenRepository::delete);
+
+        String otp = String.format("%06d", new Random().nextInt(999999));
+
+        PasswordResetToken token = PasswordResetToken.builder()
+                .user(user)
+                .otp(otp)
+                .expiryDate(LocalDateTime.now().plusMinutes(15))
+                .build();
+        passwordResetTokenRepository.save(token);
+
+        emailService.sendSimpleEmail(user.getEmail(), "Your reset password is below" ,otp);
+    }
+
+    @Transactional
+    public void resetPassword(String email, String otp, String newPassword) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByOtpAndUser(otp, user)
+                .orElseThrow(() -> new RuntimeException("Invalid OTP"));
+
+        if (resetToken.isExpired()) {
+            passwordResetTokenRepository.delete(resetToken);
+            throw new RuntimeException("OTP has expired. Please request a new one.");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        passwordResetTokenRepository.delete(resetToken);
     }
 }

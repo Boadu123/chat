@@ -25,6 +25,15 @@ public class UserController {
         this.userService = userService;
     }
 
+    @GetMapping("/me")
+    @Operation(summary = "Get current user profile", description = "Retrieve details of the logged-in user")
+    public ResponseEntity<StandardApiResponse<UserResponse>> getMe(
+            @AuthenticationPrincipal CustomUserDetails currentUser) {
+
+        UserResponse data = userService.getUserProfile(currentUser.getUserUuid());
+        return ResponseEntity.ok(StandardApiResponse.success(data, "Profile retrieved successfully", 200));
+    }
+
     @PatchMapping("/me")
     @Operation(summary = "Update profile", description = "Update first and last name")
     public ResponseEntity<StandardApiResponse<UserResponse>> updateProfile(

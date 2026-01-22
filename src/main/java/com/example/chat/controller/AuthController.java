@@ -1,8 +1,6 @@
 package com.example.chat.controller;
 
-import com.example.chat.model.DTO.request.CreateRefreshTokenRequest;
-import com.example.chat.model.DTO.request.CreateUserRequestDTO;
-import com.example.chat.model.DTO.request.LoginRequestDTO;
+import com.example.chat.model.DTO.request.*;
 import com.example.chat.model.DTO.response.LoginResponseDTO;
 import com.example.chat.model.DTO.response.RefreshTokenResponse;
 import com.example.chat.model.DTO.response.UserResponse;
@@ -51,5 +49,19 @@ public class AuthController {
     public ResponseEntity<Void> logout(@RequestBody CreateRefreshTokenRequest request) {
         authService.logout(request.token());
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Forgot Password", description = "Initiates password reset by sending an OTP to the user's email")
+    @PostMapping("/forgot-password")
+    public ResponseEntity<StandardApiResponse<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequestDTO request) {
+        authService.forgotPassword(request.email());
+        return ResponseEntity.ok(StandardApiResponse.success(null, "If an account exists, an OTP has been sent.", 200));
+    }
+
+    @Operation(summary = "Reset Password", description = "Verifies OTP and updates the user's password")
+    @PostMapping("/reset-password")
+    public ResponseEntity<StandardApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequestDTO request) {
+        authService.resetPassword(request.email(), request.otp(), request.newPassword());
+        return ResponseEntity.ok(StandardApiResponse.success(null, "Password successfully reset. You may now login.", 200));
     }
 }
