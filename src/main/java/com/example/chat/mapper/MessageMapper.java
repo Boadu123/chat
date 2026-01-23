@@ -1,13 +1,13 @@
 package com.example.chat.mapper;
 
-import com.example.chat.model.DTO.request.CreateMessageRequest;
+import com.example.chat.model.DTO.request.CreateMessageRequestDTO;
 import com.example.chat.model.DTO.response.MessageResponse;
 import com.example.chat.model.entities.Message;
 import com.example.chat.model.entities.User;
 
 public class MessageMapper {
 
-    public static Message toEntity(CreateMessageRequest request, User sender, User receiver) {
+    public static Message toEntity(CreateMessageRequestDTO request, User sender, User receiver) {
         return Message.builder()
                 .messageUuid(java.util.UUID.randomUUID())
                 .sender(sender)

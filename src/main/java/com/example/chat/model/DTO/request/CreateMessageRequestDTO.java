@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
-public record CreateMessageRequest(
+public record CreateMessageRequestDTO(
         @NotNull(message = "Receiver UUID is required")
         UUID receiverUuid,
 
